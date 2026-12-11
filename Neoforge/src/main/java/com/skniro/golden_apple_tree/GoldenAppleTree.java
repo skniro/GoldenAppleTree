@@ -26,11 +26,12 @@ public class GoldenAppleTree {
         AppleItems.registerModItems(modEventBus);
         GoldenAppleTreeBlocks.registerGoldenAppleTreeBlocks(modEventBus);
         ModCreativeModeTabs.register(modEventBus);
+        GoldenAppleDispenserBehaviors.register(modEventBus);
         NeoForge.EVENT_BUS.register(this);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        GoldenAppleDispenserBehaviors.register();
+
     }
 
 

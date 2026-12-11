@@ -32,10 +32,11 @@ public class GoldenAppleTree {
         AppleItems.registerModItems(modEventBus);
         GoldenAppleTreeBlocks.registerGoldenAppleTreeBlocks(modEventBus);
         ModCreativeModeTabs.register(modEventBus);
+        GoldenAppleDispenserBehaviors.register(modEventBus);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        GoldenAppleDispenserBehaviors.register();
+
     }
 
 

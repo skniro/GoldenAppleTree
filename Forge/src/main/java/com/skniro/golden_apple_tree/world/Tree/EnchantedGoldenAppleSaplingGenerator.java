@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 
 public class EnchantedGoldenAppleSaplingGenerator {
     public static final TreeGrower EnchantedGoldenAppleSapling =
-            new TreeGrower("enchanted_golden_apple_sapling",
+            new TreeGrower(
                     WeightedList.of(AppleTreeConfiguredFeatures.ENCHANTED_GOLDEN_APPLE_TREE),
                     WeightedList.of(),
                     WeightedList.of(),

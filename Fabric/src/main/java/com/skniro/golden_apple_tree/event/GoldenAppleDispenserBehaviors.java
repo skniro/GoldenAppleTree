@@ -1,18 +1,21 @@
 package com.skniro.golden_apple_tree.event;
 
+
+import com.mojang.serialization.MapCodec;
+import com.skniro.golden_apple_tree.GoldenAppleTree;
 import com.skniro.golden_apple_tree.block.init.LeafCropBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,30 +23,36 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public class GoldenAppleDispenserBehaviors {
 
+    public static final Identifier SHEAR_LEAF_CROP_ID =
+            Identifier.fromNamespaceAndPath(GoldenAppleTree.MOD_ID, "shear_leaf_crop");
+
     public static void register() {
-        var oldBehavior = DispenserBlock.DISPENSER_REGISTRY.get(Items.SHEARS);
-        DispenserBlock.registerBehavior(Items.SHEARS, new ShearsDispenserBehavior(oldBehavior));
+        Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, SHEAR_LEAF_CROP_ID, ShearLeafCropDispenseBehavior.MAP_CODEC);
     }
 
-    private static class ShearsDispenserBehavior extends OptionalDispenseItemBehavior {
-        private final DispenseItemBehavior original;
+    public static final class ShearLeafCropDispenseBehavior implements DispenseBehavior {
+        public static final ShearLeafCropDispenseBehavior INSTANCE = new ShearLeafCropDispenseBehavior();
+        public static final MapCodec<ShearLeafCropDispenseBehavior> MAP_CODEC = MapCodec.unit(INSTANCE);
 
-        public ShearsDispenserBehavior(DispenseItemBehavior original) {
-            this.original = original;
+        @Override
+        public MapCodec<? extends DispenseBehavior> codec() {
+            return MAP_CODEC;
         }
 
-        protected ItemStack execute(BlockSource pointer, ItemStack stack) {
+        private ShearLeafCropDispenseBehavior() {
+        }
+
+        @Override
+        public DispenseResult execute(BlockSource pointer, ItemStack stack) {
             ServerLevel serverWorld = pointer.level();
-            if (!serverWorld.isClientSide()) {
-                BlockPos blockPos = pointer.pos().relative((Direction)pointer.state().getValue(DispenserBlock.FACING));
-                this.setSuccess(tryShearBlock(serverWorld, blockPos));
-                if (this.isSuccess()) {
-                    stack.hurtAndBreak(1, serverWorld, (ServerPlayer)null, (item) -> {
-                    });
-                }
+            BlockPos blockPos = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
+
+            if (tryShearBlock(serverWorld, blockPos)) {
+                stack.hurtAndBreak(1, serverWorld, null, item -> {});
+                return DispenseResult.success(stack);
             }
 
-            return original != null ? original.dispense(pointer, stack) : super.execute(pointer, stack);
+            return DispenseResult.failure();
         }
 
         private static boolean tryShearBlock(ServerLevel world, BlockPos pos) {
